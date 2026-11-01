@@ -3,5 +3,13 @@
     "message": "dataset version",
     "params": {},
     "created": "2026-11-01T22:46:31"
+  },
+  "v1.2": {
+    "message": "changed scaling",
+    "params": {
+      "scaler": "min-max",
+      "split": 0.2
+    },
+    "created": "2026-11-01T23:02:40"
   }
 }
