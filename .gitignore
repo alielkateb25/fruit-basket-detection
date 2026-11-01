@@ -58,3 +58,8 @@ data/
 
 # Tabular analysis (not part of the detection project)
 tabular_analysis/
+
+# Training outputs / model weights (not committed)
+runs/
+mlruns/
+*.pt
