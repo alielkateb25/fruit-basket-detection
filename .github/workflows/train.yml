@@ -7,12 +7,13 @@ on:
 jobs:
   train:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -23,19 +24,29 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-ci.txt
 
+      - name: Configure DVC Azure remote
+        env:
+          AZURE_STORAGE_ACCOUNT_NAME: ${{ secrets.AZURE_STORAGE_ACCOUNT_NAME }}
+          AZURE_BLOB_SAS_TOKEN: ${{ secrets.AZURE_BLOB_SAS_TOKEN }}
+        run: |
+          dvc remote modify storagefreshfruit account_name "${AZURE_STORAGE_ACCOUNT_NAME}"
+          dvc remote modify storagefreshfruit sas_token "${AZURE_BLOB_SAS_TOKEN}"
+          dvc remote list
+          dvc pull
+
       - name: Prepare / validate dataset structure
         run: |
           python scripts/prepare_data.py
 
-      - name: Train YOLO model
+      - name: Train YOLO model (yolov8n.pt)
         env:
           MLFLOW_TRACKING_URI: ./mlruns
         run: |
           python src/train.py \
-            --model ${{ github.event.inputs.model || 'yolov8n.pt' }} \
-            --epochs ${{ github.event.inputs.epochs || 45 }} \
-            --imgsz ${{ github.event.inputs.imgsz || 640 }} \
-            --batch ${{ github.event.inputs.batch || 16 }}
+            --model yolov8n.pt \
+            --epochs 45 \
+            --imgsz 640 \
+            --batch 16
 
       - name: Upload best weights artifact
         if: success()
