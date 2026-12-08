@@ -60,3 +60,6 @@ data/
 runs/
 mlruns/
 *.pt
+
+# DVC — keep pointer files tracked, but never the config (holds Azure SAS token)
+.dvc/config
