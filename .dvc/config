@@ -1,0 +1,8 @@
+[core]
+    remote = storagefreshfruit
+['remote "myremote"']
+    url = /home/alielkateb/Pictures/fruit-mlops
+['remote "storagefreshfruit"']
+    url = azure://remotestorage/images
+    account_name = storagefreshfruit
+    sas_token = sp=rwdl&st=2026-11-23T08:20:56Z&se=2027-01-01T16:35:56Z&spr=https&sv=2026-02-06&sr=c&sig=IU7XQPULPINCYAy3lfCGMGiDJHs5oknaTkfIG8YsDJk%3D

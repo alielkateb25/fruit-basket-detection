@@ -89,33 +89,29 @@ def version_data(tag: str, message: str, params: dict | None = None) -> dict:
     _run(["git", "add", "data.dvc", "versions.json"])
     _run(["git", "commit", "-m", f"{message} [version {tag}]"])
     _run(["git", "tag", tag])
-    return {"tag": tag, "message": message}
+    # 5. push git commit + tag to remote
+    _branch = _run(["git", "branch", "--show-current"], check=False).stdout.strip()
+    if not _branch:
+        # HEAD detached (e.g. on a tag); fall back to main
+        _branch = "main"
+    _run(["git", "push", "origin", _branch])
+    _run(["git", "push", "origin", tag])
+    # 6. push data to DVC remote
+    _run([_dvc_bin(), "push"])
+    return {"tag": tag, "message": message, "branch": _branch}
 
 
 def load_version(tag: str) -> dict:
-    """Check out a past version: git checkout + dvc checkout."""
-    _run(["git", "checkout", tag])
+    """Load a past data version: restore data.dvc + versions.json from tag, then dvc checkout."""
+    # Checkout only the version-tracking files (won't fail on unrelated uncommitted changes)
+    _run(["git", "checkout", tag, "--", "data.dvc", "versions.json"])
     _run([_dvc_bin(), "checkout"])
     return {"tag": tag}
 
 
 def back_to_head() -> dict:
-    """Return to the working branch after browsing a past version."""
-    current = _run(
-        ["git", "symbolic-ref", "--short", "HEAD"], check=False
-    ).stdout.strip()
-    if current:
-        _run(["git", "checkout", current])
-    else:
-        # HEAD is detached; try common branch names
-        for b in ("main", "master"):
-            try:
-                _run(["git", "checkout", b], check=True)
-                current = b
-                break
-            except Exception:
-                continue
-        else:
-            raise RuntimeError("Could not find a branch to return to")
+    """Restore data/ to the current branch's committed version."""
+    _run(["git", "checkout", "HEAD", "--", "data.dvc", "versions.json"])
     _run([_dvc_bin(), "checkout"])
-    return {"branch": current or "main"}
+    branch = _run(["git", "branch", "--show-current"], check=False).stdout.strip()
+    return {"branch": branch or "main"}

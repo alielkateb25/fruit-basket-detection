@@ -27,12 +27,28 @@ def main():
                         project=p.get("project", "runs/detect"),
                         name=p.get("name", "train"))
     if p.get("device"):
-        train_kwargs["device"] = p["device"]
-    m.train(**train_kwargs)
+        import torch as _torch
+        dev = p["device"]
+        if dev == "0" and not _torch.cuda.is_available():
+            print("WARNING: CUDA device '0' requested but PyTorch reports no CUDA devices. Falling back to CPU.")
+            dev = "cpu"
+        train_kwargs["device"] = dev
+    results = m.train(**train_kwargs)
     best = Path(p.get("project", "runs/detect")) / p.get("name", "train") / "weights" / "best.pt"
     print(f"best weights: {best}")
     if use_mlflow:
         import mlflow
+        # Log validation metrics from the training run
+        try:
+            box = results.box
+            mlflow.log_metrics({
+                "map50": float(box.map50),
+                "map50_95": float(box.map),
+                "precision": float(box.mp),
+                "recall": float(box.mr),
+            })
+        except Exception:
+            pass
         if best.exists():
             mlflow.log_artifact(str(best))
         mlflow.end_run()
