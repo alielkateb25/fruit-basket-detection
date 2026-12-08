@@ -1,0 +1,12 @@
+# CI runner requirements — training only (no Streamlit / FastAPI needed)
+ultralytics>=8.0
+roboflow>=1.0
+pandas
+matplotlib
+pyyaml
+pillow
+mlflow
+tqdm
+python-dotenv
+dvc
+dvc-azure
