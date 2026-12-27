@@ -11,5 +11,34 @@
       "split": 0.2
     },
     "created": "2026-11-01T23:02:40"
+  },
+  "v1.3": {
+    "message": "dataset version",
+    "params": {
+      "scaler": "standard",
+      "split": 0.2,
+      "transforms": [
+        {
+          "kind": "scale",
+          "params": {
+            "scale": 1.3
+          }
+        },
+        {
+          "kind": "rotate",
+          "params": {
+            "angle": 40
+          }
+        },
+        {
+          "kind": "noise",
+          "params": {
+            "amount": 0.05
+          }
+        }
+      ],
+      "mode": "Apply transforms then save"
+    },
+    "created": "2026-12-27T18:45:48"
   }
 }
