@@ -40,5 +40,28 @@
       "mode": "Apply transforms then save"
     },
     "created": "2026-12-27T18:45:48"
+  },
+  "v1.4": {
+    "message": "mango data augmentation",
+    "params": {
+      "scaler": "standard",
+      "split": 0.2,
+      "transforms": [
+        {
+          "kind": "noise",
+          "params": {
+            "amount": 0.03
+          }
+        },
+        {
+          "kind": "rotate",
+          "params": {
+            "angle": -50
+          }
+        }
+      ],
+      "mode": "Apply transforms then save"
+    },
+    "created": "2026-12-27T19:07:00"
   }
 }
