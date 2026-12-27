@@ -45,5 +45,12 @@
     "message": "test versioning verification",
     "params": {},
     "created": "2026-12-27T20:12:07"
+  },
+  "v1.6": {
+    "message": "test with transforms mode",
+    "params": {
+      "mode": "Apply transforms then save"
+    },
+    "created": "2026-12-27T20:12:24"
   }
 }
