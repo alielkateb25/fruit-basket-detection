@@ -8,8 +8,10 @@ Called from the Streamlit dashboard. Each version does:
 Past versions can be browsed and loaded (git checkout + dvc checkout).
 """
 import json
+import os
 import shutil
 import subprocess
+import sys as _sys
 from datetime import datetime
 from pathlib import Path
 
@@ -19,12 +21,21 @@ VERSIONS_FILE = ROOT / "versions.json"
 
 
 def _dvc_bin() -> str:
+    """Locate a working dvc executable.
+
+    Prefer the dvc shipped next to the running Python interpreter (the
+    project venv), since shutil.which("dvc") can resolve to a stale
+    system dvc whose Python package is not installed.
+    """
+    cand = os.path.join(os.path.dirname(_sys.executable), "dvc")
+    if os.path.exists(cand):
+        return cand
     exe = shutil.which("dvc")
     if exe:
         return exe
-    for cand in (Path.home() / ".local/bin/dvc", Path("/usr/bin/dvc")):
-        if cand.exists():
-            return str(cand)
+    for c in (os.path.expanduser("~/.local/bin/dvc"), "/usr/bin/dvc"):
+        if os.path.exists(c):
+            return c
     raise FileNotFoundError("dvc executable not found on PATH")
 
 

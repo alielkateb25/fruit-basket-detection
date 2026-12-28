@@ -3,6 +3,7 @@ name: Train YOLO detector
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   train:
@@ -48,6 +49,9 @@ jobs:
             --imgsz 640 \
             --batch 16
 
+      - name: Push data to DVC Azure remote
+        if: always()
+        run: dvc push
       - name: Upload best weights artifact
         if: success()
         uses: actions/upload-artifact@v4
