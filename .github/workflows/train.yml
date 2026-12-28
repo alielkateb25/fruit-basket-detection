@@ -30,8 +30,17 @@ jobs:
           AZURE_STORAGE_ACCOUNT_NAME: ${{ secrets.AZURE_STORAGE_ACCOUNT_NAME }}
           AZURE_BLOB_SAS_TOKEN: ${{ secrets.AZURE_BLOB_SAS_TOKEN }}
         run: |
-          dvc remote modify storagefreshfruit account_name "${AZURE_STORAGE_ACCOUNT_NAME}"
-          dvc remote modify storagefreshfruit sas_token "${AZURE_BLOB_SAS_TOKEN}"
+          # Add remote if it doesn't exist
+          if dvc remote list 2>/dev/null | grep -q "storagefreshfruit"; then
+            dvc remote modify storagefreshfruit account_name "${AZURE_STORAGE_ACCOUNT_NAME}"
+            dvc remote modify storagefreshfruit sas_token "${AZURE_BLOB_SAS_TOKEN}"
+          else
+            dvc remote add storagefreshfruit azure://remotestorage/images
+            dvc remote modify storagefreshfruit account_name "${AZURE_STORAGE_ACCOUNT_NAME}"
+            dvc remote modify storagefreshfruit sas_token "${AZURE_BLOB_SAS_TOKEN}"
+          fi
+          # Set as default remote
+          dvc remote default storagefreshfruit
           dvc remote list
           dvc pull
 
@@ -51,7 +60,22 @@ jobs:
 
       - name: Push data to DVC Azure remote
         if: always()
-        run: dvc push
+        env:
+          AZURE_STORAGE_ACCOUNT_NAME: ${{ secrets.AZURE_STORAGE_ACCOUNT_NAME }}
+          AZURE_BLOB_SAS_TOKEN: ${{ secrets.AZURE_BLOB_SAS_TOKEN }}
+        run: |
+          # Add remote if it doesn't exist
+          if dvc remote list 2>/dev/null | grep -q "storagefreshfruit"; then
+            dvc remote modify storagefreshfruit account_name "${AZURE_STORAGE_ACCOUNT_NAME}"
+            dvc remote modify storagefreshfruit sas_token "${AZURE_BLOB_SAS_TOKEN}"
+          else
+            dvc remote add storagefreshfruit azure://remotestorage/images
+            dvc remote modify storagefreshfruit account_name "${AZURE_STORAGE_ACCOUNT_NAME}"
+            dvc remote modify storagefreshfruit sas_token "${AZURE_BLOB_SAS_TOKEN}"
+          fi
+          # Set as default remote
+          dvc remote default storagefreshfruit
+          dvc push
       - name: Upload best weights artifact
         if: success()
         uses: actions/upload-artifact@v4
