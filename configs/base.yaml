@@ -9,7 +9,7 @@ train:
   patience: 15
   close_mosaic: 10
   device: null
-  project: /home/alielkateb/Workspace/fresh-fruit-mlops/runs/detect
+  project: runs/detect
   name: train
   mlflow_experiment: fresh-fruit-yolo
 evaluate:
