@@ -51,6 +51,7 @@ jobs:
       - name: Train YOLO model (yolov8n.pt)
         env:
           MLFLOW_TRACKING_URI: ./mlruns
+          MLFLOW_ALLOW_FILE_STORE: "true"
         run: |
           python src/train.py \
             --model yolov8n.pt \
