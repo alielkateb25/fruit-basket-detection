@@ -74,5 +74,28 @@
       "mode": "Apply transforms then save"
     },
     "created": "2026-12-27T20:12:24"
+  },
+  "v1.7": {
+    "message": "dataset version",
+    "params": {
+      "scaler": "standard",
+      "split": 0.2,
+      "transforms": [
+        {
+          "kind": "noise",
+          "params": {
+            "amount": 0.1
+          }
+        },
+        {
+          "kind": "rotate",
+          "params": {
+            "angle": 40
+          }
+        }
+      ],
+      "mode": "Apply transforms then save"
+    },
+    "created": "2026-12-29T08:39:22"
   }
 }
